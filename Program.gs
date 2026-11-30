@@ -58,11 +58,11 @@ var PROGRAM = {
       { icon: '🕐', title: 'とけい', types: ['clock'] }
     ],
     plan: [
-      { from: 1,  to: 7,  icon: '🚃', title: 'じゅんばん ふくしゅう', types: ['total', 'behind', 'front', 'behindrank'] },
-      { from: 8,  to: 14, icon: '⛄', title: 'りょうはしと あいだ',   types: ['ends', 'between', 'behindrank', 'between'] },
-      { from: 15, to: 21, icon: '🎁', title: 'プレゼントを くばろう', types: ['give', 'seats', 'gotback', 'give'] },
-      { from: 22, to: 28, icon: '🍰', title: 'おおい・すくない',     types: ['more', 'less', 'gotback', 'less'] },
-      { from: 29, to: 31, icon: '🏆', title: '1ねんの まとめ',       types: ['total', 'between', 'behindrank', 'give', 'more', 'less'] }
+      { from: 1,  to: 7,  icon: '⛄', title: 'りょうはしと あいだ',   types: ['ends', 'between', 'behindrank', 'ends'] },
+      { from: 8,  to: 14, icon: '🎁', title: 'プレゼントを くばろう', types: ['give', 'seats', 'gotback', 'seats'] },
+      { from: 15, to: 21, icon: '🍰', title: 'おおい・すくない',     types: ['more', 'less', 'gotback', 'less'] },
+      { from: 22, to: 28, icon: '🔀', title: 'まぜこぜ チャレンジ',   types: ['behindrank', 'between', 'seats', 'less'] },
+      { from: 29, to: 31, icon: '🏆', title: '1ねんの まとめ',       types: ['ends', 'between', 'behindrank', 'seats', 'gotback', 'less'] }
     ]
   },
 
@@ -101,7 +101,7 @@ var PROGRAM = {
     { id: 'grad',    emoji: '🎓', name: 'はかせの ぼうし', at: 140 },
     { id: 'medal',   emoji: '🏅', name: 'メダル',         at: 190 },
     { id: 'star',    emoji: '🌟', name: 'ひかる ほし',     at: 250 },
-    { id: 'santa',   emoji: '🎅', name: 'サンタの ぼうし', at: 300 }
+    { id: 'santa',   emoji: '🎅', name: 'サンタの ぼうし', at: 260 }
   ],
 
   // 月の ★ で そだつ キャラクター（at = その月に あつめた ★ の数。おおきさも かわる）
