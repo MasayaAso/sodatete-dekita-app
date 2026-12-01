@@ -14,20 +14,20 @@
  *  - 素の JavaScript（var で宣言・関数呼び出しなし）で書いてください。
  */
 var PROGRAM = {
-  version: '2026-11',            // 月が変わったら更新（例: '2026-12'）
+  version: '2026-12',            // 月が変わったら更新（例: '2026-12'）
   appTitle: 'そだててできた',
-  monthTitle: '11がつは しばけんを そだてよう！',
+  monthTitle: '12がつは しばまると クリスマスを むかえよう！',
 
   // 見た目のテーマ
   theme: {
-    color: '#E8873A',            // メインカラー（しばいろ）
-    stamp: '🐾',                 // 1日ぜんぶできた日に押されるスタンプ
-    confetti: ['🐾', '🦴', '⭐', '✨', '💛']
+    color: '#D2463C',            // メインカラー（クリスマスの あか）
+    stamp: '🎄',                 // 1日ぜんぶできた日に押されるスタンプ
+    confetti: ['🎄', '🎁', '⭐', '❄️', '🐾']
   },
 
   // 毎日のしゅくだい
   tasks: [
-    { id: 'shukudai', label: 'しゅくだい',      icon: '🎒', stars: 1,                         hint: 'ない ひは「やった」で OK！' },
+    { id: 'shukudai', label: 'しゅくだい',      icon: '🎒', stars: 1,                         hint: 'ない ひ・ふゆやすみは「やった」で OK！' },
     { id: 'razkids',  label: 'ラズキッズ',      icon: '🔤', stars: 1,                         hint: 'えいごの ほんを よもう' },
     { id: 'dokusho',  label: 'どくは ノート',   icon: '📒', stars: 1,                         hint: 'よんだ ほんを かこう' },
     { id: 'sansu',    label: 'さんすう',        icon: '🔢', stars: 1, math: true,             hint: 'もんだいに ちょうせん！' }
@@ -58,18 +58,18 @@ var PROGRAM = {
       { icon: '🕐', title: 'とけい', types: ['clock'] }
     ],
     plan: [
-      { from: 1,  to: 7,  icon: '🚃', title: 'じゅんばんと かず',   types: ['total', 'behind', 'front'] },
-      { from: 8,  to: 14, icon: '↔️', title: 'りょうはしと あいだ', types: ['ends', 'between', 'total', 'ends'] },
-      { from: 15, to: 21, icon: '🍬', title: '1こずつ くばると',     types: ['give', 'seats', 'gotback', 'give'] },
-      { from: 22, to: 28, icon: '⚖️', title: 'おおい・すくない',     types: ['more', 'less', 'more', 'less'] },
-      { from: 29, to: 31, icon: '🏆', title: 'まとめ チャレンジ',    types: ['ends', 'behindrank', 'between', 'seats', 'gotback', 'less'] }
+      { from: 1,  to: 7,  icon: '⛄', title: 'りょうはしと あいだ',   types: ['ends', 'between', 'behindrank', 'ends'] },
+      { from: 8,  to: 14, icon: '🎁', title: 'プレゼントを くばろう', types: ['give', 'seats', 'gotback', 'seats'] },
+      { from: 15, to: 21, icon: '🍰', title: 'おおい・すくない',     types: ['more', 'less', 'gotback', 'less'] },
+      { from: 22, to: 28, icon: '🔀', title: 'まぜこぜ チャレンジ',   types: ['behindrank', 'between', 'seats', 'less'] },
+      { from: 29, to: 31, icon: '🏆', title: '1ねんの まとめ',       types: ['ends', 'between', 'behindrank', 'seats', 'gotback', 'less'] }
     ]
   },
 
   // しばまる（にわで くらす。なでる・ボール・ごはん・げい・きせかえ・さんぽ）
   pet: {
     fullAt: 4,                                   // 1日に ほね🦴 を この かずで おなか いっぱい
-    yard: ['🌳', '🍂', '🍁', '🏠'],             // にわの かざり（月ごとに かえると きせつかんが でる）
+    yard: ['🎄', '⛄', '🎁', '🏠'],             // にわの かざり（月ごとに かえると きせつかんが でる）
     // げい：これまでの ★の ごうけいが at に なると おぼえる（id は かえない）
     tricks: [
       { id: 'sit',   name: 'おすわり', anim: 'sit',   at: 0 },
@@ -84,9 +84,9 @@ var PROGRAM = {
       { emoji: '🌳', name: 'こうえん' },
       { emoji: '🌊', name: 'うみ' },
       { emoji: '⛰️', name: 'やま' },
-      { emoji: '🍂', name: 'おちば の みち' },
-      { emoji: '🏞️', name: 'かわら' },
-      { emoji: '🍠', name: 'やきいも やさん' }
+      { emoji: '✨', name: 'イルミネーション' },
+      { emoji: '🍰', name: 'ケーキ やさん' },
+      { emoji: '⛩️', name: 'じんじゃ' }
     ]
   },
 
@@ -100,19 +100,20 @@ var PROGRAM = {
     { id: 'tophat',  emoji: '🎩', name: 'シルクハット',   at: 100 },
     { id: 'grad',    emoji: '🎓', name: 'はかせの ぼうし', at: 140 },
     { id: 'medal',   emoji: '🏅', name: 'メダル',         at: 190 },
-    { id: 'star',    emoji: '🌟', name: 'ひかる ほし',     at: 250 }
+    { id: 'star',    emoji: '🌟', name: 'ひかる ほし',     at: 250 },
+    { id: 'santa',   emoji: '🎅', name: 'サンタの ぼうし', at: 260 }
   ],
 
   // 月の ★ で そだつ キャラクター（at = その月に あつめた ★ の数。おおきさも かわる）
-  // 11月の よてい★：30日×4 ＝ 120
+  // 12月の よてい★：31日×4 ＝ 124
   character: {
     name: 'しばまる',
     stages: [
       { at: 0,   emoji: '🐶', title: 'あかちゃん しばけん', size: 0.75 },
       { at: 18,  emoji: '🐶', title: 'こいぬ',             size: 0.9 },
       { at: 48,  emoji: '🐕', title: 'げんきな しばけん',   size: 1.0 },
-      { at: 84,  emoji: '🐕', badge: '🎀', title: 'おしゃれ しばけん', size: 1.12 },
-      { at: 115, emoji: '🐕', badge: '👑', title: 'しばけん キング',   size: 1.25 }
+      { at: 84,  emoji: '🐕', badge: '🧣', title: 'ぬくぬく しばけん', size: 1.12 },
+      { at: 115, emoji: '🐕', badge: '🎄', title: 'クリスマス しばけん', size: 1.25 }
     ]
   },
 
@@ -123,7 +124,7 @@ var PROGRAM = {
   },
 
   // できた！のときに ランダムで でる ことば
-  cheers: ['すごい！', 'やったね！', 'かっこいい！', 'その ちょうし！', 'てんさい！', 'しばまるも しっぽ ふってるよ！'],
+  cheers: ['すごい！', 'やったね！', 'かっこいい！', 'その ちょうし！', 'てんさい！', 'しばまるも しっぽ ふってるよ！', 'サンタさんも みてるよ！'],
 
   // 1日 ぜんぶ できたときの ことば
   allDoneMessage: 'きょうの ぶん ぜんぶ できた！',
