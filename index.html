@@ -396,7 +396,7 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261201011833';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261201013952';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null;
 var audioCtx = null;
@@ -454,6 +454,8 @@ function dayStatus(s) {
   return { total: ts.length, done: done, complete: ts.length > 0 && done === ts.length };
 }
 function sumStars(pred) { return DATA.records.filter(pred).reduce(function (a, r) { return a + (Number(r.stars) || 0); }, 0); }
+/** しばまるの せいちょうは ★の累計（月が かわっても もどらない） */
+function growStars() { return allStars(); }
 function monthStars() { var m = DATA.today.slice(0, 7); return sumStars(function (r) { return r.date.indexOf(m) === 0; }); }
 function weekStars(ws) { var we = addDays(ws, 6); return sumStars(function (r) { return r.date >= ws && r.date <= we; }); }
 function stageOf(st) {
@@ -538,13 +540,13 @@ function petHtml(st, item) {
 }
 
 function heroHtml() {
-  var st = monthStars(), sg = stageOf(st), pct = 100, msg = 'さいごまで そだったよ！';
-  if (sg.next) { pct = Math.round((st - sg.cur.at) / (sg.next.at - sg.cur.at) * 100); msg = 'あと ★' + (sg.next.at - st) + ' で そだつよ'; }
+  var st = monthStars(), gs = growStars(), sg = stageOf(gs), pct = 100, msg = 'さいごまで そだったよ！';
+  if (sg.next) { pct = Math.round((gs - sg.cur.at) / (sg.next.at - sg.cur.at) * 100); msg = 'あと ★' + (sg.next.at - gs) + ' で そだつよ'; }
   var sk = streak();
   return '<div class="hero2">' +
     '<div class="htop"><div><h1>' + esc(P().monthTitle) + '</h1>' +
     '<div class="name">' + esc(P().character.name) + '<small>（' + esc(sg.cur.title) + '）</small></div></div>' +
-    '<div class="meta"><span class="chip">⭐ ' + st + '</span>' + (sk > 0 ? '<span class="chip">🔥 ' + sk + 'にち</span>' : '') + '</div></div>' +
+    '<div class="meta"><span class="chip">⭐ こんげつ ' + st + '</span>' + (sk > 0 ? '<span class="chip">🔥 ' + sk + 'にち</span>' : '') + '</div></div>' +
     '<div class="bar"><i style="width:' + Math.max(4, pct) + '%"></i></div><div class="barmsg">' + msg + '</div>' +
     '<div id="yardSlot"></div>' +
     '<div class="petstatus" id="petStatus">' + petStatusHtml() + '</div>' +
@@ -557,7 +559,7 @@ function heroHtml() {
     '</div>';
 }
 function miniHero() {
-  var st = monthStars(), sg = stageOf(st), pct = sg.next ? Math.round((st - sg.cur.at) / (sg.next.at - sg.cur.at) * 100) : 100;
+  var st = monthStars(), gs = growStars(), sg = stageOf(gs), pct = sg.next ? Math.round((gs - sg.cur.at) / (sg.next.at - sg.cur.at) * 100) : 100;
   return '<div class="hero2 mini"><div class="htop"><div class="name">' + dogFaceHtml() + ' ' + esc(P().character.name) + '<small>（' + esc(sg.cur.title) + '）</small></div>' +
     '<div class="meta"><span class="chip">⭐ こんげつ ' + st + '</span></div></div><div class="bar"><i style="width:' + Math.max(4, pct) + '%"></i></div></div>';
 }
@@ -669,7 +671,7 @@ var YARD = null;
 function hourNow() { return new Date().getHours(); }
 function isNight() { var h = hourNow(); return h >= 20 || h < 6; }
 function skyClass() { var h = hourNow(); return h >= 20 || h < 6 ? 'night' : h < 9 ? 'morning' : h >= 16 ? 'evening' : 'day'; }
-function dogStage() { return stageOf(monthStars()).cur; }
+function dogStage() { return stageOf(growStars()).cur; }
 function friendship() {
   var pts = allStars() + petRows('feed').length * 2 + LS.get('hw-play', 0);
   return { lv: 1 + Math.floor(pts / 20), pct: (pts % 20) * 5, pts: pts };
@@ -1430,13 +1432,13 @@ function tapTask(id) {
 }
 function markDone(d, t, label, fromMath) {
   var id = t.id;
-  var before = stageOf(monthStars()).cur, itemsBefore = itemsUnlockedAt(allStars()).length;
+  var before = stageOf(growStars()).cur, itemsBefore = itemsUnlockedAt(allStars()).length;
   DATA.records.push({ date: d, taskId: id, stars: t.stars || 1, ts: new Date().toISOString() });
   if (!fromMath) render(); else updatePetBar();
   var el = document.querySelector('[data-task="' + id + '"]');
   if (el) { el.classList.add('just'); floatPlus(el, '+' + '⭐'.repeat(t.stars || 1) + '🦴'); }
   if (!fromMath) { touchDog(); if (DOG.sleeping) dogWake(); dogAnim('jump'); dogSay(t.icon + '！', 1400); }
-  var after = stageOf(monthStars()).cur, newItems = itemsUnlockedAt(allStars()).slice(itemsBefore);
+  var after = stageOf(growStars()).cur, newItems = itemsUnlockedAt(allStars()).slice(itemsBefore);
   if (newItems.length) setTimeout(function () { foundItem(newItems[newItems.length - 1]); }, after !== before ? 2600 : 700);
   if (after !== before) { sound('level'); confetti(40); setTimeout(function () { levelUp(after); }, 500); }
   else if (dayStatus(d).complete) { sound('level'); confetti(45); toast('🎉 ぜんぶ できた！'); }
@@ -1590,7 +1592,7 @@ function hearts(el, n) {
 
 /** たからばこ：あつめた きせかえ アイテム */
 function openBox() {
-  var st = allStars(), worn = wornItem(), nx = nextItem(), sg = stageOf(monthStars());
+  var st = allStars(), worn = wornItem(), nx = nextItem(), sg = stageOf(growStars());
   var grid = items().map(function (it) {
     if (st < it.at) return '<div class="box-item lock"><b>❓</b>あと ⭐' + (it.at - st) + '</div>';
     return '<button class="box-item' + (worn && worn.id === it.id ? ' on' : '') + '" data-item="' + esc(it.id) + '"><b>' + it.emoji + '</b>' + esc(it.name) + '</button>';
@@ -1628,7 +1630,7 @@ function foundItem(it) {
 
 /** さんぽ：その日の ぶんが ぜんぶ おわった ごほうび */
 function goWalk() {
-  var spot = walkSpot(SELECTED), sg = stageOf(monthStars());
+  var spot = walkSpot(SELECTED), sg = stageOf(growStars());
   var finds = ['どんぐりを みつけた 🌰', 'きれいな はっぱを みつけた 🍁', 'ちょうちょと あそんだ 🦋', 'ともだちの いぬに あった 🐩', 'おいしい においが した 🍠', 'ぴかぴかの いしを みつけた 💎'];
   var w = document.createElement('div'); w.className = 'walk';
   w.innerHTML = '<div class="sun">☀️</div><div class="cloud" style="top:60px">☁️</div><div class="cloud" style="top:150px;animation-delay:-7s">☁️</div>' +
