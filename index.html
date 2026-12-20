@@ -332,6 +332,9 @@
   .mm-day summary { cursor: pointer; }
   .mm-day ol { margin: 6px 0 6px 18px; padding: 0; } .mm-day li { margin-bottom: 6px; }
   .clockwrap { text-align: center; margin: 4px 0; }
+  .rollwrap { text-align: center; margin: 4px 0; }
+  .rollsteps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .rollstep { text-align: center; font-size: 12px; } .rollstep b { display: block; color: var(--sub); }
   .clock { width: min(210px, 56vw); height: auto; }
   .clockfig .clock { width: min(230px, 62vw); }
   .expr .ans.active { box-shadow: 0 0 0 3px var(--accent); }
@@ -396,7 +399,7 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261201013952';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261220015854';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null;
 var audioCtx = null;
@@ -961,6 +964,7 @@ var COMPARE = [
 function makeWQ(type) {
   if (type === 'drill') type = rpick(['total', 'ends', 'give']);   // ドリルと おなじ かたち
   if (type === 'clock') return makeClock();
+  if (type === 'roll' || type === 'rollsum') return makeRoll(type);
   var L = rpick(LINES), c = L.c, a, b, n;
   if (type === 'total') {
     a = rnd(3, 9); b = rnd(3, 9); n = a + b;
@@ -1108,6 +1112,63 @@ function clockView(qq) {
   }).join('') + '</div>';
   return '<div class="clockwrap">' + clockSvg(v.h, v.m, false) + '</div>';
 }
+/**
+ * ころがる つみき（さいころの かたちの つみきを すべらないように ころがす）
+ *  ずは まえから みた ところ：しかくの うえ・みぎ・した・ひだりの めんに かずが かいてある
+ *  みぎへ ころがすと ひだりの めんが うえに くる（ひだりへ なら みぎの めん）。4かいで もとに もどる
+ *  roll    … n かい ころがすと うえは なんに なる？
+ *  rollsum … n かい ころがす たびに うえに きた かずの ごうけい（はじめの うえは かぞえない）
+ */
+function makeRoll(type) {
+  var pool = [1, 2, 3, 4, 5, 6], f = [];
+  while (f.length < 4) f.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);   // [うえ, みぎ, した, ひだり]
+  var dir = rpick(['みぎ', 'みぎ', 'ひだり']);
+  var cyc = dir === 'みぎ' ? [f[0], f[3], f[2], f[1]] : [f[0], f[1], f[2], f[3]];   // うえに くる じゅんばん
+  var n = type === 'roll' ? rnd(2, 7) : rpick([3, 4, 4]), tops = [];
+  for (var i = 1; i <= n; i++) tops.push(cyc[i % 4]);
+  var head = 'さいころの かたちの つみきの めんに かずが かいて あります（ずは まえから みた ところ）。\n' +
+    dir + 'へ すべらないように ころがします。\n';
+  var fig = { t: 'roll', f: f, dir: dir, tops: tops, sum: type === 'rollsum' };
+  var q;
+  if (type === 'roll') {
+    q = W(type, head + n + 'かい ころがすと、うえの めんの かずは なんに なりますか？', '', tops[n - 1],
+      tops.join(' → '), fig, dir + 'へ ころがすと、' + (dir === 'みぎ' ? 'ひだり' : 'みぎ') + 'の めんが うえに くるよ。4かい ころがすと もとに もどるね');
+  } else {
+    var sum = tops.reduce(function (a, b) { return a + b; }, 0);
+    q = W(type, head + n + 'かい ころがした とき、うえに きた かずの ごうけい（ぜんぶ たした かず）は いくつですか？\nただし、はじめの うえの ' + f[0] + 'は かぞえません。', '', sum,
+      tops.join(' ＋ ') + ' ＝ ' + sum, fig,
+      'きかれて いるのは「さいごの かず」？ それとも「ごうけい」？ うえに きた かずを ' + n + 'こ かいて、ぜんぶ たそう。' +
+      (n >= 4 ? 'はじめの ' + f[0] + 'は たさないけど、' + n + 'かいめに また ' + f[0] + 'が うえに きたら たすよ' : 'はじめの ' + f[0] + 'は たさないよ'));
+  }
+  q.view = { roll: fig }; return q;
+}
+function rollSvg(f, dir, w, hiTop) {
+  var s = '<svg class="rollsvg" viewBox="0 0 200 170" width="' + w + '" aria-label="つみき">' +
+    '<line x1="10" y1="150" x2="190" y2="150" stroke="#B9A994" stroke-width="3" stroke-dasharray="6 5"/>' +
+    '<rect x="50" y="40" width="100" height="100" rx="6" fill="#FFF7E8" stroke="#3B2F2F" stroke-width="4"/>';
+  // めんの かず：うえ は しかくの うえ、みぎ・ひだりは よこ、した は ゆかの ところ
+  [[100, 72], [132, 98], [100, 128], [68, 98]].forEach(function (p, i) {
+    s += '<text x="' + p[0] + '" y="' + (p[1] + 8) + '" text-anchor="middle" font-size="26" font-weight="900" fill="' + (i === 0 && hiTop ? '#E5483B' : '#3B2F2F') + '">' + f[i] + '</text>';
+  });
+  s += '<text x="100" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#8A7A6E">うえ</text>';
+  if (dir) {
+    var right = dir === 'みぎ';
+    s += '<path d="' + (right ? 'M 120 30 Q 168 18 176 60' : 'M 80 30 Q 32 18 24 60') + '" fill="none" stroke="#4FB0F0" stroke-width="5" stroke-linecap="round"/>' +
+      '<polygon points="' + (right ? '168,56 184,56 176,72' : '16,56 32,56 24,72') + '" fill="#4FB0F0"/>';
+  }
+  return s + '</svg>';
+}
+/** ころがした あとの めん（うえ・みぎ・した・ひだり） */
+function rollFaces(f, dir, k) {
+  var o = f.slice();
+  for (var i = 0; i < k; i++) o = dir === 'みぎ' ? [o[3], o[0], o[1], o[2]] : [o[1], o[2], o[3], o[0]];
+  return o;
+}
+/** もんだいの え（とけい・つみき） */
+function qView(qq) {
+  if (qq.view && qq.view.roll) return '<div class="rollwrap">' + rollSvg(qq.view.roll.f, qq.view.roll.dir, 190) + '</div>';
+  return clockView(qq);
+}
 function W(type, text, unit, ans, shiki, fig, tip) { return { type: type, text: text, unit: unit, ans: ans, shiki: shiki, fig: fig, tip: tip || 'ずを みて かぞえて みよう' }; }
 function line(L, n, marks, left, right, braces) { return { t: 'line', n: n, e: L.e, marks: marks, me: [L.we, L.we2], left: left, right: right, braces: braces }; }
 function pair(an, ae, a, bn, be, b, rest) { return { t: 'pair', an: an, ae: ae, a: a, bn: bn, be: be, b: b, rest: rest }; }
@@ -1115,6 +1176,13 @@ function bars(xn, xe, a, yn, ye, bN, diff, word) { return { t: 'bars', xn: xn, x
 
 /** ず（えもじで かく） */
 function figHtml(f) {
+  if (f.t === 'roll') {
+    var steps = '<div class="rollstep"><b>はじめ</b>' + rollSvg(f.f, '', 84, false) + '</div>';
+    for (var r = 1; r <= f.tops.length; r++) steps += '<div class="rollstep"><b>' + r + 'かいめ</b>' + rollSvg(rollFaces(f.f, f.dir, r), '', 84, true) + '</div>';
+    return '<div class="fig"><div class="rollsteps">' + steps + '</div>' +
+      '<div class="fnote">' + f.dir + 'へ ころがすと ' + (f.dir === 'みぎ' ? 'ひだり' : 'みぎ') + 'の めんが うえに くる<br>うえに きた かず（はじめは かぞえない）：' + f.tops.join(' → ') +
+      (f.sum ? '<br>🟥 ごうけい ＝ ' + f.tops.join(' ＋ ') : '') + '</div></div>';
+  }
   if (f.t === 'clock') return '<div class="fig clockfig">' + clockSvg(f.h, f.m, true) + '<div class="fnote">🩷 ながい はり ＝ ふん（そとの あおい かず）　⚫ みじかい はり ＝ じ' + (f.note ? '<br>💡 ' + esc(f.note) : '') + '</div></div>';
   if (f.t === 'line') {
     var cols = 'grid-template-columns:repeat(' + f.n + ',1fr)', up = '', dn = '', items = '';
@@ -1198,7 +1266,7 @@ function viewMath() {
   h += '<div class="card mq"><div class="mlv">' + MATH.icon + ' ' + esc(MATH.title) + '　' + (MATH.i + 1) + '/' + MATH.qs.length +
     '<button class="speak" onclick="speakQ()">🔊 よむ</button></div>' +
     '<div class="story">' + esc(qq.text).replace(/\n/g, '<br>') + '</div>' +
-    clockView(qq) +
+    qView(qq) +
     '<div id="figbox">' + (MATH.fig ? figHtml(qq.fig) : '<button class="figbtn" onclick="showFig()">' + (qq.type === 'clock' ? '🔍 よみかたの ヒント' : '🔍 ずで かんがえる') + '</button>') + '</div>' +
     '<div class="expr wp"><span class="ans' + (qq.ans2 != null && MATH.field === 0 ? ' active' : '') + '" id="ans" onclick="mfield(0)">' + (MATH.input || '？') + '</span> <span class="unit">' + esc(qq.unit) + '</span>' +
     (qq.ans2 != null ? ' <span class="ans' + (MATH.field === 1 ? ' active' : '') + '" id="ans2" onclick="mfield(1)">' + (MATH.input2 || '？') + '</span> <span class="unit">' + esc(qq.unit2) + '</span>' : '') + '</div>' +
@@ -1296,7 +1364,7 @@ function monthMathHtml() {
     var d = mon + '-' + String(i).padStart(2, '0'), set = dayProblems(d);
     if (set.plan.title !== cur) { cur = set.plan.title; rows += '<div class="mm-head">' + set.plan.icon + ' ' + set.plan.from + '〜' + set.plan.to + 'にち：' + esc(cur) + '</div>'; }
     rows += '<details class="mm-day"' + (d === DATA.today ? ' open' : '') + '><summary>' + md(d) + '（' + DOW[dow(d)] + '）' + (d === DATA.today ? ' ← きょう' : '') + '</summary><ol>' +
-      set.qs.map(function (qq) { return '<li>' + esc(qq.text).replace(/\n/g, ' ') + (qq.view ? (qq.view.pick ? '（とけい ①〜③ から えらぶ）' : '（とけい ' + qq.view.h + ':' + String(qq.view.m).padStart(2, '0') + '）') : '') + '<br><b>こたえ ' + ansText(qq) + '</b>' + (qq.type === 'clock' ? '' : '（しき ' + qq.shiki + '）') + '</li>'; }).join('') + '</ol></details>';
+      set.qs.map(function (qq) { return '<li>' + esc(qq.text).replace(/\n/g, ' ') + (qq.view && qq.view.roll ? '（つみき：うえ' + qq.view.roll.f[0] + '・みぎ' + qq.view.roll.f[1] + '・した' + qq.view.roll.f[2] + '・ひだり' + qq.view.roll.f[3] + '）' : qq.view ? (qq.view.pick ? '（とけい ①〜③ から えらぶ）' : '（とけい ' + qq.view.h + ':' + String(qq.view.m).padStart(2, '0') + '）') : '') + '<br><b>こたえ ' + ansText(qq) + '</b>' + (qq.type === 'clock' ? '' : '（しき ' + qq.shiki + '）') + '</li>'; }).join('') + '</ol></details>';
   }
   return '<div class="card"><h3>🔢 今月のさんすう（1か月分の文章問題）</h3><div class="muted">日付ごとに決まった問題が出ます（子どもの画面と同じ）。テーマは Program.gs の math.plan で変えられます。</div>' + rows + '</div>';
 }
@@ -1458,7 +1526,7 @@ function chooseMood(m) {
  * 保存先：コメント シート（週＝その月の 1日、だれ＝「月のふりかえり」）。Apps Script の変更は不要
  * AI用まとめの いちばん上に のり、来月の さんすう（math.plan）を つくる 材料に なる */
 var REFLECT_AUTHOR = '月のふりかえり', MATH_LOG_AUTHOR = 'さんすうきろく';
-var KIND_NAMES = { total: 'じゅんばん：ぜんぶで', behind: 'じゅんばん：うしろには', front: 'じゅんばん：なんばんめ', ends: 'りょうはし（7＋5−1）', between: 'あいだ', behindrank: 'うしろから なんばんめ', give: '1こずつ くばる', seats: 'たりない・すわれない', gotback: 'はじめは いくつ', more: 'おおい', less: 'すくない', 'clock-read': 'とけい：よむ', 'clock-after': 'とけい：○じかん あと', 'clock-before': 'とけい：○じかん まえ', 'clock-until': 'とけい：あと なんぷん', 'clock-pick': 'とけい：えらぶ' };
+var KIND_NAMES = { total: 'じゅんばん：ぜんぶで', behind: 'じゅんばん：うしろには', front: 'じゅんばん：なんばんめ', ends: 'りょうはし（7＋5−1）', between: 'あいだ', behindrank: 'うしろから なんばんめ', give: '1こずつ くばる', seats: 'たりない・すわれない', gotback: 'はじめは いくつ', more: 'おおい', less: 'すくない', roll: 'つみき：なんに なる', rollsum: 'つみき：ごうけい', 'clock-read': 'とけい：よむ', 'clock-after': 'とけい：○じかん あと', 'clock-before': 'とけい：○じかん まえ', 'clock-until': 'とけい：あと なんぷん', 'clock-pick': 'とけい：えらぶ' };
 var REFLECT_FIELDS = [
   { key: 'good', label: 'さんすう：とくいなこと・できるようになったこと', ph: '例）4＋8 のような「ぜんぶで」は 図を見なくても すぐ解ける。時計の「ちょうど」は読める' },
   { key: 'weak', label: 'さんすう：にがてなこと（どんな問題で、どこでつまずくか）', ph: '例）「ひだりから7ばんめ、みぎから5ばんめ」で 本人を2回数えてしまう。「○じはん」で短い針が次の数字に近いと1つ先の時刻を言う' },

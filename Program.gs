@@ -48,6 +48,8 @@ var PROGRAM = {
   //    more/less … ○より △ おおい／すくない → いくつ（7＋4／12−5）
   //    drill     … ドリル（たすのかな ひくのかな）と おなじ かたち（total / ends / give の どれか）
   //    clock     … とけいを よむ（ちょうど・はん・5ふん きざみ。ながい はり と みじかい はり）
+  //    roll      … ころがる つみき：○かい ころがすと うえは なんに なる（4かいで もとに もどる）
+  //    rollsum   … ころがる つみき：うえに きた かずの ごうけい（はじめの うえは かぞえない）
   //  extras: まいにちの もんだいに かならず 1もんずつ たす しゅるい（count の うちわけ）
   //  practice: れんしゅう だけに でる テーマ
   math: {
@@ -55,14 +57,15 @@ var PROGRAM = {
     extras: ['drill', 'clock'],
     practice: [
       { icon: '📘', title: 'ドリルと おなじ もんだい', types: ['total', 'ends', 'give'] },
-      { icon: '🕐', title: 'とけい', types: ['clock'] }
+      { icon: '🕐', title: 'とけい', types: ['clock'] },
+      { icon: '🎲', title: 'ころがる つみき', types: ['roll', 'rollsum'] }
     ],
     plan: [
       { from: 1,  to: 7,  icon: '⛄', title: 'りょうはしと あいだ',   types: ['ends', 'between', 'behindrank', 'ends'] },
       { from: 8,  to: 14, icon: '🎁', title: 'プレゼントを くばろう', types: ['give', 'seats', 'gotback', 'seats'] },
-      { from: 15, to: 21, icon: '🍰', title: 'おおい・すくない',     types: ['more', 'less', 'gotback', 'less'] },
-      { from: 22, to: 28, icon: '🔀', title: 'まぜこぜ チャレンジ',   types: ['behindrank', 'between', 'seats', 'less'] },
-      { from: 29, to: 31, icon: '🏆', title: '1ねんの まとめ',       types: ['ends', 'between', 'behindrank', 'seats', 'gotback', 'less'] }
+      { from: 15, to: 19, icon: '🍰', title: 'おおい・すくない',     types: ['more', 'less', 'gotback', 'less'] },
+      { from: 20, to: 28, icon: '🎲', title: 'ころがる つみき',     types: ['roll', 'rollsum', 'rollsum'] },
+      { from: 29, to: 31, icon: '🏆', title: '1ねんの まとめ',       types: ['rollsum', 'ends', 'between', 'behindrank', 'seats', 'less'] }
     ]
   },
 
