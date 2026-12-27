@@ -213,6 +213,11 @@
   .msg-line { display: flex; align-items: flex-end; gap: 6px; } .msg-line time { font-size: 11px; color: var(--sub); flex-shrink: 0; }
   .balloon { position: relative; background: #fff; border-radius: 18px; padding: 11px 15px; font-size: 18px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; max-width: 520px; } .msg-row.papa .balloon { background: #E3F1FF; }
   .msg-row.first .balloon { border-top-left-radius: 4px; } .msg-row.first .balloon::before { content: ''; position: absolute; left: -8px; top: 0; border: 9px solid transparent; border-top-color: #fff; border-left-width: 0; } .msg-row.papa.first .balloon::before { border-top-color: #E3F1FF; }
+  .msg-row .ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .stamp-bar { display: flex; gap: 4px; margin: 6px 0 4px; flex-wrap: wrap; } .stamp-bar button { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.85); font-size: 24px; line-height: 1; padding: 0; } .stamp-bar button:active { transform: scale(1.2); } .stamp-bar button.on { outline: 3px solid var(--accent); background: #fff; }
+  .stamped { position: relative; z-index: 1; margin: -8px 0 2px 12px; min-width: 48px; height: 40px; border-radius: 99px; background: #fff; border: 2px solid #D5E5D8; font-size: 23px; line-height: 1; padding: 0 10px; animation: pop .3s cubic-bezier(.2,1.6,.5,1); }
+  .stamp-add { margin: 5px 0 2px 4px; min-height: 40px; border-radius: 99px; background: rgba(255,255,255,.6); font-size: 13px; font-weight: 700; color: var(--sub); padding: 0 14px; }
+  .lstat { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .lstat > div { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .lstat > span { flex-shrink: 0; border-radius: 99px; padding: 4px 12px; background: #F1E8DA; color: var(--sub); font-weight: 700; text-align: center; } .lstat > span.seen { background: var(--good-soft); color: var(--ink); } .lstat small { display: block; font-size: 11px; font-weight: 500; }
   .balloon.new { animation: pop .35s cubic-bezier(.2,1.5,.5,1); }
 
   /* ---------- 下のタブ ---------- */
@@ -461,7 +466,7 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261227082637';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261227083613';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null, TABLE_OPEN = false;
 var audioCtx = null;
@@ -721,6 +726,44 @@ function monthTable() {
   return h;
 }
 
+/** おてがみへの スタンプ（こども → ママ・パパ）。
+ *  コメントシートに だれ＝「おてがみスタンプ」、本文「手紙のしるし｜スタンプ」で 1行ずつ たす。おなじ手紙は あとの 行が ゆうこう */
+var LETTER_STAMPS = ['❤️', '👍', '😆', '🎉', '🐶'], STAMP_OPEN = '';
+/** シートの 記録時刻と おなじ かたち（日本時間）。ISO（UTC）だと 9時間 ずれて ならびが くるう */
+function nowTs() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 19); }
+function letterKey(c) { return c.author + '@' + String(c.ts).replace(/\D/g, '').slice(0, 14); }
+function letterStamp(c) {
+  var k = letterKey(c) + '｜', rs = DATA.comments.filter(function (x) { return x.author === LETTER_REPLY_AUTHOR && x.text.indexOf(k) === 0; })
+    .sort(function (a, b) { return a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0; });
+  if (!rs.length) return null; var r = rs[rs.length - 1]; return { s: r.text.slice(k.length), ts: r.ts };
+}
+function stampLetter(key, s, btn) {
+  var c = letters().filter(function (x) { return letterKey(x) === key; })[0]; if (!c) return;
+  var now = letterStamp(c); STAMP_OPEN = '';
+  if (now && now.s === s) return render();
+  hearts(btn, 3); sound('pet');
+  DATA.comments.push({ week: c.week, author: LETTER_REPLY_AUTHOR, text: key + '｜' + s, ts: nowTs() });
+  render(); toast(s + ' ' + c.author + 'に おくったよ！');
+  sync(call('addComment', c.week, LETTER_REPLY_AUTHOR, key + '｜' + s));
+}
+function stampBar(c) {
+  var k = letterKey(c), st = letterStamp(c), arg = "'" + esc(k).replace(/&#39;/g, '') + "'";
+  // まだの 手紙（この1しゅうかん）は はじめから ならべて おく。おした あとは スタンプだけ（おすと えらびなおせる）
+  var open = STAMP_OPEN === k || (!st && String(c.ts).slice(0, 10) >= addDays(DATA.today, -7));
+  if (!open) return st ? '<button class="stamped" aria-label="スタンプを かえる" onclick="STAMP_OPEN=' + arg + ';render()">' + esc(st.s) + '</button>'
+    : '<button class="stamp-add" onclick="STAMP_OPEN=' + arg + ';render()">😊＋ スタンプ</button>';
+  return '<div class="stamp-bar">' + LETTER_STAMPS.map(function (s) { return '<button class="' + (st && st.s === s ? 'on' : '') + '" onclick="stampLetter(' + arg + ',\'' + s + '\',this)">' + s + '</button>'; }).join('') + '</div>';
+}
+/** おとなよう：さいきんの 手紙と、子どもが スタンプを おしたか */
+function letterStatusHtml() {
+  var ls = letters().slice().sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }).slice(0, 6);
+  if (!ls.length) return '<div class="muted">まだコメントはありません</div>';
+  return ls.map(function (c) {
+    var st = letterStamp(c), t = st && new Date(String(st.ts).replace(' ', 'T'));
+    return '<div class="lstat"><div><b>' + esc(c.author) + '</b> ' + esc(c.text) + '</div><span class="' + (st ? 'seen' : '') + '">' +
+      (st ? esc(st.s) + ' 見たよ' + (isNaN(t) ? '' : '<small>' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + '</small>') : 'まだ') + '</span></div>';
+  }).join('');
+}
 /** おてがみ：チャットの ように、ふるい → あたらしい（いちばん 下が さいしん） */
 var LETTERS_ALL = false;
 function lettersHtml() {
@@ -737,9 +780,9 @@ function lettersHtml() {
     if (d !== day) { h += '<div class="chat-day"><span>' + (d === DATA.today ? 'きょう' : d === addDays(DATA.today, -1) ? 'きのう' : jpDate(d)) + '</span></div>'; day = d; who = ''; }
     if (isNew && !marked) { h += '<div class="chat-new"><span>🆕 あたらしい おてがみ</span></div>'; marked = true; who = ''; }
     var papa = c.author === 'パパ', first = c.author !== who; who = c.author;
-    h += '<div class="msg-row ' + (papa ? 'papa' : 'mama') + (first ? ' first' : '') + '"><div class="ava">' + (first ? (papa ? '👨🏻' : c.author === 'ママ' ? '👩🏻' : '💌') : '') + '</div><div class="msg-col">' +
+    h += '<div class="msg-row ' + (papa ? 'papa' : 'mama') + (first ? ' first' : '') + '"><div class="ava">' + (first ? (papa ? '<img src="papa.jpg" alt="" onerror="this.replaceWith(\'👨🏻\')">' : c.author === 'ママ' ? '👩🏻' : '💌') : '') + '</div><div class="msg-col">' +
       (first ? '<div class="who">' + esc(c.author) + '</div>' : '') +
-      '<div class="msg-line"><div class="balloon' + (isNew ? ' new' : '') + '">' + esc(c.text) + '</div>' + (ok ? '<time>' + t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + '</time>' : '') + '</div></div></div>';
+      '<div class="msg-line"><div class="balloon' + (isNew ? ' new' : '') + '">' + esc(c.text) + '</div>' + (ok ? '<time>' + t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + '</time>' : '') + '</div>' + stampBar(c) + '</div></div>';
   });
   return h + '</div>';
 }
@@ -1480,7 +1523,6 @@ function viewAdult() {
       return '<td>' + (ts.indexOf(t) < 0 ? '–' : (isDone(d, t.id) ? '✅' : (d > DATA.today ? '' : '・'))) + '</td>';
     }).join('') + '<td>' + (moodOn(d) && moodDef(moodOn(d)) ? moodDef(moodOn(d)).emoji : '') + '</td></tr>';
   }
-  var wc = letters().filter(function (c) { return c.week === ADULT_WEEK; });
   var hist = '';
   for (var j = 0; j < 8; j++) {
     var w2 = addDays(thisWeek, -7 * j), s2 = weekSummary(w2);
@@ -1498,7 +1540,7 @@ function viewAdult() {
     '<div style="overflow-x:auto;margin-top:10px"><table class="sum"><tr><th>日</th>' + P().tasks.map(function (t) { return '<th title="' + esc(t.label) + '">' + t.icon + '</th>'; }).join('') + '<th>😊</th></tr>' + dayRows + '</table></div></div>' +
 
     '<div class="card"><h3>💌 この週のコメントを書く</h3>' +
-    (wc.length ? wc.map(function (c) { return '<div class="muted" style="margin-bottom:6px">' + esc(c.author) + '：' + esc(c.text) + '</div>'; }).join('') : '<div class="muted">この週のコメントはまだありません</div>') +
+    '<div class="muted" style="margin-bottom:6px">最近の手紙（子どもがスタンプを押すと「見たよ」になります）</div>' + letterStatusHtml() +
     '<label>だれから</label><select id="cAuthor"><option>ママ</option><option>パパ</option></select>' +
     '<label>コメント（子どもにも「おてがみ」として見えます。ひらがな多めがおすすめ）</label>' +
     '<textarea id="cText" placeholder="こんしゅうは ラズキッズを まいにち がんばったね！"></textarea>' +
@@ -1614,7 +1656,7 @@ function chooseMood(m) {
 /* ---------- ママの 月のふりかえり（月に1回・こどもには みえない） ----------
  * 保存先：コメント シート（週＝その月の 1日、だれ＝「月のふりかえり」）。Apps Script の変更は不要
  * AI用まとめの いちばん上に のり、来月の さんすう（math.plan）を つくる 材料に なる */
-var REFLECT_AUTHOR = '月のふりかえり', MATH_LOG_AUTHOR = 'さんすうきろく';
+var REFLECT_AUTHOR = '月のふりかえり', MATH_LOG_AUTHOR = 'さんすうきろく', LETTER_REPLY_AUTHOR = 'おてがみスタンプ';
 var KIND_NAMES = { total: 'じゅんばん：ぜんぶで', behind: 'じゅんばん：うしろには', front: 'じゅんばん：なんばんめ', ends: 'りょうはし（7＋5−1）', between: 'あいだ', behindrank: 'うしろから なんばんめ', give: '1こずつ くばる', seats: 'たりない・すわれない', gotback: 'はじめは いくつ', more: 'おおい', less: 'すくない', roll: 'つみき：なんに なる', rollsum: 'つみき：ごうけい', 'clock-read': 'とけい：よむ', 'clock-after': 'とけい：○じかん あと', 'clock-before': 'とけい：○じかん まえ', 'clock-until': 'とけい：あと なんぷん', 'clock-pick': 'とけい：えらぶ' };
 var REFLECT_FIELDS = [
   { key: 'good', label: 'さんすう：とくいなこと・できるようになったこと', ph: '例）4＋8 のような「ぜんぶで」は 図を見なくても すぐ解ける。時計の「ちょうど」は読める' },
@@ -1624,7 +1666,7 @@ var REFLECT_FIELDS = [
   { key: 'next', label: '来月 力を入れたいこと・やってみたいこと', ph: '例）りょうはしの問題を多めに。時計は「あと なんぷん」を練習したい' }
 ];
 var REFLECT_MONTH = null;
-function letters() { return DATA.comments.filter(function (c) { return c.author !== REFLECT_AUTHOR && c.author !== MATH_LOG_AUTHOR; }); }
+function letters() { return DATA.comments.filter(function (c) { return c.author !== REFLECT_AUTHOR && c.author !== MATH_LOG_AUTHOR && c.author !== LETTER_REPLY_AUTHOR; }); }
 function reflectionFor(month) {
   var rs = DATA.comments.filter(function (c) { return c.author === REFLECT_AUTHOR && c.week.slice(0, 7) === month; })
     .sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
@@ -1676,7 +1718,7 @@ function saveReflection(month) {
 function sendComment() {
   var text = document.getElementById('cText').value.trim(), author = document.getElementById('cAuthor').value;
   if (!text) return toast('コメントを入力してください', true);
-  DATA.comments.push({ week: ADULT_WEEK, author: author, text: text, ts: new Date().toISOString() });
+  DATA.comments.push({ week: ADULT_WEEK, author: author, text: text, ts: nowTs() });
   render(); toast('保存しました ✉️');
   sync(call('addComment', ADULT_WEEK, author, text));
 }
