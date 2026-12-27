@@ -79,6 +79,30 @@
   .big-pet { position: relative; display: inline-block; }
   @keyframes float { 50% { transform: translateY(-6px); } }
   @keyframes jump { 30% { transform: translateY(-28px) scale(1.15) rotate(-8deg); } 60% { transform: translateY(0) scale(.95); } }
+  /* 3D しばまる（web/dog3d.js）。.d3 の 中の 絵文字は 3D が 使えない ときの かわり */
+  .d3 { display: inline-block; position: relative; }
+  html:not(.d3-on):not(.d3-off) .d3 { visibility: hidden; }
+  .d3-on .d3 { width: 1.3em; height: 1.5em; vertical-align: bottom; line-height: 1; }
+  .d3-on .d3-big { width: 2em; height: 1.95em; }
+  .d3-on .d3-face { width: 1.35em; height: 1.35em; }
+  .d3c { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none; display: block; }
+  .d3-yard .d3c, .d3-walk .d3c { width: 2.75em; height: 2.75em; bottom: -.32em; }
+  .d3-big .d3c { width: 2.1em; height: 2.1em; bottom: -.1em; }
+  .d3-face .d3c { width: 1.45em; height: 1.45em; bottom: -.05em; }
+  .d3-on .walk .dog .in, .d3-on .big-pet { animation: none !important; }
+  .d3-on .walk .dog { animation-timing-function: cubic-bezier(.3,.3,.5,1); }
+  .d3-on .yard { height: 250px; }
+  .d3-on .yard .bubble { z-index: 3; }
+  .scn, .scn canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scn { overflow: hidden; } .d3-off .scn, .d3-noscn .scn { display: none; }
+  .scn .cl { width: 130px; height: 65px; opacity: .92; animation: drift 70s linear infinite; } .scn .cl1 { top: 5%; animation-delay: -22s; } .scn .cl2 { top: 16%; width: 92px; height: 46px; opacity: .75; animation-delay: -52s; animation-duration: 95s; }
+  .d3-on:not(.d3-noscn) .yard .sky, .d3-on:not(.d3-noscn) .yard .deco, .d3-on:not(.d3-noscn) .walk > .sun, .d3-on:not(.d3-noscn) .walk > .cloud { display: none; }
+  .d3-on .yard .yhint { color: #fff; text-shadow: 0 1px 3px rgba(0,40,0,.65); font-weight: 700; }
+  .d3-on .d3-walk::before { content: ''; position: absolute; left: -8%; width: 116%; bottom: -7px; height: 16px; background: radial-gradient(closest-side, rgba(20,50,10,.38), rgba(20,50,10,0)); }
+  .d3-on .walk .spot { filter: drop-shadow(0 6px 5px rgba(20,50,10,.35)); }
+  .d3-on .yard .dogbody, .d3-on .yard .dog.walking .dogbody, .d3-on .yard .dog.sleep .dogbody { animation: none; transform: none; filter: none; }
+  .d3-on .yard .dog { width: calc(92px * var(--size, 1)); }
+  .d3-on .yard .shadow { width: 105%; height: 14px; margin: -9px 0 0 -2.5%; background: radial-gradient(closest-side, rgba(20,50,10,.38), rgba(20,50,10,0)); position: relative; z-index: -1; }
   .hero h1 { margin: 0; font-size: 15px; color: var(--sub); font-weight: 700; }
   .hero .name { font-size: 24px; font-weight: 900; margin: 2px 0 8px; }
   .bar { height: 18px; background: #F3EBDD; border-radius: 99px; overflow: hidden; }
@@ -399,7 +423,7 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261220015854';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261227075231';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null;
 var audioCtx = null;
@@ -537,9 +561,14 @@ function renderTabs() {
 }
 
 function tagHtml(t) { return t.tag ? '<span class="tag" style="background:' + esc(t.tagColor || '') + '">' + esc(t.tag) + '</span>' : ''; }
-function petHtml(st, item) {
+function petHtml(st, item, mode) {
   if (item === undefined) item = wornItem();
-  return st.emoji + (st.badge ? '<span class="badge">' + st.badge + '</span>' : '') + (item ? '<span class="acc">' + item.emoji + '</span>' : '');
+  return dog3d(mode || 'big', st, item, '<span class="face">' + (st.emoji === '🐾' ? '🐶' : st.emoji) + '</span>' + (st.badge ? '<span class="badge">' + st.badge + '</span>' : '') + (item ? '<span class="acc">' + item.emoji + '</span>' : ''));
+}
+/** 3D しばまるの 場所。dog3d.js が みつけて さしかえる（3D が 使えないと fallback の 絵文字の まま） */
+function dog3d(mode, st, item, fallback) {
+  return '<span class="d3 d3-' + mode + '" data-mode="' + mode + '" data-size="' + (st.size || 1) + '" data-badge="' + esc(st.badge || '') + '"' +
+    (item ? ' data-acc="' + esc(item.id) + '" data-emoji="' + esc(item.emoji) + '"' : '') + '>' + fallback + '</span>';
 }
 
 function heroHtml() {
@@ -729,10 +758,11 @@ function attachYard() {
 function refreshYard() {
   if (!YARD) return;
   YARD.className = 'yard ' + skyClass();
+  YARD.setAttribute('data-sky', skyClass()); YARD.setAttribute('data-month', Number(DATA.today.slice(5, 7)));
+  YARD.setAttribute('data-deco', ((P().pet && P().pet.yard) || []).join(' '));
   var st = dogStage(), item = wornItem();
-  var face = (st.emoji === '🐾' ? '🐶' : st.emoji);
   var body = document.getElementById('pet');
-  body.innerHTML = '<span class="face">' + face + '</span>' + (st.badge ? '<span class="badge">' + st.badge + '</span>' : '') + (item ? '<span class="acc">' + item.emoji + '</span>' : '');
+  body.innerHTML = petHtml(st, item, 'yard');
   var dog = document.getElementById('dog');
   dog.style.left = DOG.x + '%';
   dog.style.setProperty('--size', st.size || 1);
@@ -742,6 +772,7 @@ function refreshYard() {
     return '<span style="left:' + [4, 80, 30, 88][i % 4] + '%;bottom:' + [38, 44, 10, 70][i % 4] + 'px;font-size:' + [44, 34, 22, 40][i % 4] + 'px">' + d + '</span>';
   }).join('') + (isNight() ? '<span class="moon">🌙</span><span class="stars">✨</span>' : '');
   dog.classList.toggle('sleep', DOG.sleeping);
+  if (window.DOG3D) DOG3D.scan();
 }
 
 function startDogLoop() {
@@ -778,6 +809,7 @@ function dogSay(text, ms) {
 }
 function dogAnim(name, ms) {
   var body = document.getElementById('pet'); if (!body) return;
+  if (window.DOG3D) DOG3D.play(name, ms);
   body.className = 'dogbody'; void body.offsetWidth; body.classList.add('a-' + name);
   clearTimeout(body._t); body._t = setTimeout(function () { body.className = 'dogbody'; }, ms || 1200);
 }
@@ -863,10 +895,10 @@ function doTrick(id) {
   dogWalkTo(50, 600, function () {
     dogFace(-1); dogSay('「' + t.name + '」', 1500);
     setTimeout(function () {
-      dogAnim(t.anim, 1600); sound(t.anim === 'bang' ? 'level' : 'done');
+      dogAnim(t.anim, 2400); sound(t.anim === 'bang' ? 'level' : 'done');
       if (t.anim === 'paw') dogSay('🐾', 1200);
       if (t.anim === 'dance') dogSay('🎵🎶', 1500);
-      setTimeout(function () { hearts(document.getElementById('pet'), 3); DOG.busy = false; addPlay(1); updatePetBar(); toast(pick(['じょうず！', 'できたね！', 'てんさい しばけん！'])); }, 1600);
+      setTimeout(function () { hearts(document.getElementById('pet'), 3); DOG.busy = false; addPlay(1); updatePetBar(); toast(pick(['じょうず！', 'できたね！', 'てんさい しばけん！'])); }, 2400);
     }, 500);
   });
 }
@@ -1285,7 +1317,7 @@ function speakQ() {
     u.lang = 'ja-JP'; u.rate = 0.85; speechSynthesis.speak(u);
   } catch (e) {}
 }
-function dogFaceHtml() { var st = dogStage(), it = wornItem(); return '<span class="dogmini">' + (st.emoji === '🐾' ? '🐶' : st.emoji) + (it ? '<span class="acc">' + it.emoji + '</span>' : '') + '</span>'; }
+function dogFaceHtml() { var st = dogStage(), it = wornItem(); return '<span class="dogmini">' + dog3d('face', st, it, (st.emoji === '🐾' ? '🐶' : st.emoji) + (it ? '<span class="acc">' + it.emoji + '</span>' : '')) + '</span>'; }
 function mfield(f) {
   if (!MATH || MATH.lock || MATH.qs[MATH.i].ans2 == null) return;
   MATH.field = f;
@@ -1314,7 +1346,7 @@ function mcheck() {
     if (!MATH.missed) MATH.correct++;
     MATH.res[MATH.i] = !MATH.missed;
     sound('done'); a.classList.add('right'); bub.textContent = pick(['せいかい！', 'すごい！', 'ワン！ ワン！', 'てんさい！']);
-    dg.classList.remove('hop'); void dg.offsetWidth; dg.classList.add('hop'); confetti(6);
+    dg.classList.remove('hop'); void dg.offsetWidth; dg.classList.add('hop'); if (window.DOG3D) DOG3D.play('happy', 1600, dg); confetti(6);
     hint.innerHTML = '<span class="shiki">' + (qq.type === 'clock' ? '' : 'しき： ') + qq.shiki + '</span>';
     var b4 = document.getElementById('ans2'); if (b4) b4.classList.add('right');
     MATH.lock = true; setTimeout(nextQ, 2200);
@@ -1700,10 +1732,10 @@ function foundItem(it) {
 function goWalk() {
   var spot = walkSpot(SELECTED), sg = stageOf(growStars());
   var finds = ['どんぐりを みつけた 🌰', 'きれいな はっぱを みつけた 🍁', 'ちょうちょと あそんだ 🦋', 'ともだちの いぬに あった 🐩', 'おいしい においが した 🍠', 'ぴかぴかの いしを みつけた 💎'];
-  var w = document.createElement('div'); w.className = 'walk';
+  var w = document.createElement('div'); w.className = 'walk'; w.setAttribute('data-sky', skyClass()); w.setAttribute('data-month', Number(DATA.today.slice(5, 7)));
   w.innerHTML = '<div class="sun">☀️</div><div class="cloud" style="top:60px">☁️</div><div class="cloud" style="top:150px;animation-delay:-7s">☁️</div>' +
     '<div class="spot">' + spot.emoji + '</div>' +
-    '<div class="dog"><span class="in">' + petHtml(sg.cur.emoji === '🐾' ? { emoji: '🐶' } : sg.cur) + '</span></div>' +
+    '<div class="dog"><span class="in">' + petHtml(sg.cur, undefined, 'walk') + '</span></div>' +
     '<div class="msg">🐾 ' + esc(spot.name) + 'に ついたよ！<br><span style="font-size:17px">' + pick(finds) + '</span><button>おうちに かえる</button></div>';
   document.body.appendChild(w);
   sound('done');
@@ -1891,6 +1923,9 @@ else {
       location.replace(location.pathname + '?b=' + latest);
     }
   });
+  // 3D の しばまる。よみこめない・おそい ときは 絵文字の まま うごく
+  loadScript('dog3d.js' + v, function (ok) { if (!ok) document.documentElement.classList.add('d3-off'); });
+  setTimeout(function () { if (!window.DOG3D) document.documentElement.classList.add('d3-off'); }, 4000);
   loadScript('config.js' + v, function () {
     // Pages では同じ場所に、ローカル確認ではリポジトリの src/ にある
     loadScript('Program.gs' + v, function (ok) {
