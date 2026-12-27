@@ -165,7 +165,8 @@ var EN = (function () {
   }
   function head(t) {
     return '<div class="en-dog">' + dogFaceHtml() + '</div><div class="en-ja">' + t.icon + ' ' + esc(t.ja) + '</div>' +
-      '<button class="en-q" data-say="' + esc(t.en) + '">🔊 ' + esc(t.en) + '</button>';
+      '<button class="en-q" data-say="' + esc(t.en) + '">🔊 ' + esc(t.en) + '</button>' +
+      (t.tips ? '<ol class="en-tips">' + t.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '');
   }
   function bindSay() { [].forEach.call(o.querySelectorAll('[data-say]'), function (b) { b.onclick = function () { hush(); say(b.getAttribute('data-say')); }; }); }
 
@@ -176,10 +177,10 @@ var EN = (function () {
   function topic() {
     release(); hush(); take = null; var t = conf().themes[theme];
     shell(head(t) +
-      '<button class="en-hint">💡 ヒントを みる</button>' +
+      '<button class="en-hint">💡 いいかたの ヒント</button>' +
       '<div class="en-help" hidden><button class="en-start" data-say="' + esc(t.start) + '">' + esc(t.start) + '</button><div class="en-words">' +
-      t.words.map(function (w) { return '<button data-say="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div><div class="muted">おすと きけるよ。ほかの ことばでも いいよ！</div></div>' +
-      '<button class="en-rec"><i></i></button><div class="en-lb">おして はなそう</div>' +
+      t.words.map(function (w) { return '<button data-say="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div><div class="muted">おすと きけるよ。… の ところは じぶんで かんがえてね！</div></div>' +
+      '<button class="en-rec"><i></i></button><div class="en-lb">2つ 3つ つなげて はなして みよう！</div>' +
       '<div class="acts"><button class="no" id="enNext">🔀 べつの おだい</button><button class="no" id="enOld">🎧 まえの こえ</button></div>');
     bindSay();
     $('.en-hint').onclick = function () { $('.en-help').hidden = false; this.remove(); };

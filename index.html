@@ -247,6 +247,7 @@
   .dialog.en .acts button { font-size: 16px; padding: 14px 6px; white-space: nowrap; }
   .en-dog { font-size: 74px; line-height: 1; } .en-ja { font-size: 22px; font-weight: 900; margin: 6px 0 8px; }
   .en-q, .en-start { background: #EAF4FF; border-radius: 14px; padding: 10px 16px; font-size: 18px; font-weight: 700; } .en-q:disabled { opacity: .55; }
+  .en-tips { list-style: none; counter-reset: t; display: inline-block; text-align: left; margin: 12px auto 0; padding: 0; font-size: 16px; font-weight: 700; } .en-tips li { counter-increment: t; margin: 5px 0; } .en-tips li::before { content: counter(t); display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; }
   .en-hint { display: block; margin: 12px auto 0; background: #FFF1B8; border-radius: 14px; padding: 10px 16px; font-size: 16px; font-weight: 700; }
   .en-help { margin-top: 12px; } .en-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 6px; }
   .en-words button { background: #FBF5EA; border-radius: 12px; padding: 10px 14px; font-size: 17px; min-height: 44px; }
@@ -454,7 +455,7 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261227081333';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261227082035';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null, TABLE_OPEN = false;
 var audioCtx = null;
