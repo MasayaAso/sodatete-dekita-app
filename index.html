@@ -88,7 +88,7 @@
   .d3c { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none; display: block; }
   .d3-yard .d3c, .d3-walk .d3c { width: 2.75em; height: 2.75em; bottom: -.32em; }
   .d3-big .d3c { width: 2.1em; height: 2.1em; bottom: -.1em; }
-  .d3-face .d3c { width: 1.45em; height: 1.45em; bottom: -.05em; }
+  .d3-face .d3c { width: 1.74em; height: 1.74em; bottom: -.1em; }
   .d3-on .walk .dog .in, .d3-on .big-pet { animation: none !important; }
   .d3-on .walk .dog { animation-timing-function: cubic-bezier(.3,.3,.5,1); }
   .d3-on .yard { height: 250px; }
@@ -237,6 +237,37 @@
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .row > * { flex: 1; min-width: 140px; }
   .muted { color: var(--sub); font-size: 13px; }
+
+  /* ---------- えいごで はなそう（web/english.js） ---------- */
+  .en-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #EAF4FF; border-radius: var(--radius); padding: 14px 18px; margin-top: 16px; box-shadow: 0 6px 0 #CFE3F7; }
+  .en-card:active { transform: translateY(4px); box-shadow: 0 2px 0 #CFE3F7; }
+  .en-card .ic { font-size: 40px; line-height: 1; } .en-card b { display: block; font-size: 19px; font-weight: 900; } .en-card small { font-size: 13px; color: var(--sub); } .en-card .ok { margin-left: auto; font-size: 34px; }
+  .dialog.en { position: relative; max-width: 420px; }
+  .en-x { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; background: #F1E8DA; font-weight: 900; z-index: 2; }
+  .dialog.en .acts button { font-size: 16px; padding: 14px 6px; white-space: nowrap; }
+  .en-dog { font-size: 74px; line-height: 1; } .en-ja { font-size: 22px; font-weight: 900; margin: 6px 0 8px; }
+  .en-q, .en-start { background: #EAF4FF; border-radius: 14px; padding: 10px 16px; font-size: 18px; font-weight: 700; } .en-q:disabled { opacity: .55; }
+  .en-hint { display: block; margin: 12px auto 0; background: #FFF1B8; border-radius: 14px; padding: 10px 16px; font-size: 16px; font-weight: 700; }
+  .en-help { margin-top: 12px; } .en-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 6px; }
+  .en-words button { background: #FBF5EA; border-radius: 12px; padding: 10px 14px; font-size: 17px; min-height: 44px; }
+  .en-rec { display: grid; place-items: center; width: 92px; height: 92px; margin: 18px auto 8px; border-radius: 50%; background: #fff; border: 6px solid #F3D3D0; }
+  .en-rec i { width: 62px; height: 62px; border-radius: 50%; background: #E5443B; transition: .2s; } .en-rec.on i { width: 34px; height: 34px; border-radius: 9px; } .en-rec:disabled { opacity: .5; }
+  .en-lb { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .en-bars { display: flex; gap: 5px; height: 50px; align-items: center; justify-content: center; margin-top: 14px; } .en-bars i { width: 8px; height: 8px; border-radius: 9px; background: #5AA9E6; transition: height .09s; }
+  .en-time { height: 10px; background: #F3EBDD; border-radius: 99px; overflow: hidden; } .en-time i { display: block; height: 100%; width: 0; background: #5AA9E6; transition: width .1s linear; }
+  .en-play { width: 100%; background: #EAF4FF; border-radius: 16px; padding: 16px; font-size: 19px; font-weight: 900; margin-bottom: 12px; }
+  .en-list { max-height: 46vh; overflow-y: auto; margin-bottom: 14px; }
+  .en-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FBF5EA; border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; font-size: 16px; } .en-row small { display: block; color: var(--sub); font-size: 13px; } .en-row.on { background: #EAF4FF; }
+  .en-row .rp { margin-left: auto; font-size: 13px; text-align: right; flex-shrink: 0; } .en-row .rp b { font-size: 24px; display: inline-block; } .en-row.new { outline: 3px solid var(--pink); } .en-row span { min-width: 0; }
+  .en-voice { display: flex; gap: 8px; margin-bottom: 12px; } .en-voice button { flex: 1; background: #FBF5EA; border-radius: 14px; padding: 10px 4px; font-size: 14px; font-weight: 700; } .en-voice b { display: block; font-size: 26px; }
+  .en-gift { font-size: 110px; line-height: 1.1; display: block; margin: 6px auto; animation: wiggle .5s ease-in-out infinite; }
+  .en-got { width: 150px; height: 150px; margin: 8px auto; border-radius: 50%; background: #fff; border: 8px solid #FFE08A; display: grid; place-items: center; font-size: 84px; box-shadow: 0 6px 0 var(--line); animation: pop .45s cubic-bezier(.2,1.6,.5,1); } .en-got.kira { border-color: #F5B82E; background: linear-gradient(135deg, #FFF6CF, #FFD9EC, #D9F1FF); }
+  .en-word { font-size: 30px; font-weight: 900; margin: 6px 0 12px; }
+  .seals { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; max-width: 560px; margin: 0 auto; } .seals button, .seals div { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(22px, 6vw, 38px); min-width: 0; background: #FFF9EC; border: 3px solid #FFE08A; padding: 0; } .seals .kira { border-color: #F5B82E; background: linear-gradient(135deg, #FFF6CF, #FFD9EC, #D9F1FF); } .seals .no { background: #F6F0E5; border: 3px dashed #E0D3BC; color: #CDBD9F; font-size: 24px; font-weight: 900; } .seals .next { border-color: var(--accent); color: var(--accent); }
+  .en-more { display: block; margin: 4px auto 0; background: var(--soft); border-radius: 14px; padding: 10px 18px; font-weight: 700; }
+  .fold { margin-bottom: 18px; } .fold > summary { background: var(--card); border-radius: 18px; padding: 14px 18px; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 var(--line); margin-bottom: 14px; color: var(--sub); }
+  .en-stamps { display: flex; gap: 6px; flex: 1; min-width: 254px; } .en-stamps button { width: 46px; height: 44px; border-radius: 12px; background: #FBF5EA; font-size: 22px; } .en-stamps button.on { outline: 3px solid var(--accent); background: #fff; }
+  .en-arow { flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); } .en-arow { display: flex; gap: 8px; align-items: center; } .en-arow .en-row { flex: 1 0 100%; min-width: 0; margin: 4px 0; } .en-arow .btn { margin: 0; padding: 10px 12px; flex-shrink: 0; }
 
   /* ---------- しばまるの にわ ---------- */
   .hero2 { background: var(--card); border-radius: var(--radius); padding: 14px 14px 12px; box-shadow: 0 6px 0 var(--line); }
@@ -423,9 +454,9 @@
  *  google.script.run が無い環境（ローカルでファイルを開いたとき）は
  *  「おためしモード」になり、ブラウザ内にデータを保存して動きます。
  * ===================================================================== */
-var APP_BUILD = '20261227075231';   // 公開時に npm run publish:web が日時に書きかえる
+var APP_BUILD = '20261227081333';   // 公開時に npm run publish:web が日時に書きかえる
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null;
+var DATA = null, VIEW = 'today', SELECTED = null, ADULT_OK = false, ADULT_WEEK = null, MONTH = null, TABLE_OPEN = false;
 var audioCtx = null;
 
 /* ---------- 小さな道具 ---------- */
@@ -504,7 +535,7 @@ function moodOn(s) { var m = DATA.moods.filter(function (x) { return x.date === 
 function moodDef(id) { return P().moods.filter(function (m) { return m.id === id; })[0]; }
 function unreadCount() {
   var last = LS.get('hw-read', '');
-  return letters().filter(function (c) { return c.ts > last; }).length;
+  return letters().filter(function (c) { return c.ts > last; }).length + (DATA.voices || []).filter(function (v) { return v.reply && v.replyTs > last; }).length;
 }
 
 /* ---------- しばまる（ほね・きせかえ・さんぽ） ---------- */
@@ -539,8 +570,9 @@ function render() {
   if (YARD && YARD.parentNode) YARD.parentNode.removeChild(YARD);
   document.getElementById('app').innerHTML = html;
   attachYard();
+  if (window.EN) EN.after();
   renderTabs();
-  if (VIEW === 'week') LS.set('hw-read', letters().reduce(function (a, c) { return c.ts > a ? c.ts : a; }, LS.get('hw-read', '')));
+  if (VIEW === 'week') LS.set('hw-read', letters().map(function (c) { return c.ts; }).concat((DATA.voices || []).map(function (v) { return v.replyTs; })).reduce(function (a, t) { return t > a ? t : a; }, LS.get('hw-read', '')));
 }
 
 function renderTabs() {
@@ -550,7 +582,7 @@ function renderTabs() {
   var items = [
     ['today', '📝', 'きょう'],
     ['math', '🔢', 'さんすう'],
-    ['week', un ? '<span class="wiggle">💌</span>' : '📅', 'こんげつ'],
+    ['week', un ? '<span class="wiggle">💌</span>' : '💌', 'おもいで'],
     ['adult', '🔒', 'おとなよう']
   ];
   tabs.innerHTML = items.map(function (it) {
@@ -627,17 +659,20 @@ function viewToday() {
   } else {
     h += '<div class="notice" style="margin-top:16px;text-align:center">あと ' + (s.total - s.done) + 'こ で ' + (P().theme.stamp || '🌟') + ' スタンプ！</div>';
   }
+  if (window.EN && d === DATA.today) h += EN.card();
   return h;
 }
 
 function viewWeek() {
   var ws = weekStart(DATA.today), ws_st = weekStars(ws), goal = P().weeklyGoal, h = miniHero();
   var pct = Math.min(100, Math.round(ws_st / goal.stars * 100)), got = ws_st >= goal.stars;
-  h += '<div class="day-head"><h2>こんげつの きろく</h2></div>';
+  h += '<div class="day-head"><h2>💌 おもいで</h2></div>' + lettersHtml() + (window.EN ? EN.memory() : '');
+  // まえの ひの ぶんを つける ときと、ごほうびは ここ（たたんで おく）
+  h += '<details class="fold"' + (TABLE_OPEN ? ' open' : '') + ' ontoggle="TABLE_OPEN=this.open"><summary>📅 こんげつの ひょう ・ ごほうび</summary>';
   h += '<div class="card"><div class="goal-row"><span>⭐ こんしゅう</span><span><span class="num">' + ws_st + '</span> / ' + goal.stars + '</span></div>' +
     '<div class="bar"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
     '<div class="reward' + (got ? ' got' : '') + '">🎁 ' + (got ? 'ごほうび ゲット！ ' : 'あと ★' + (goal.stars - ws_st) + ' で ごほうび：') + esc(goal.reward) + '</div></div>';
-  return h + lettersHtml() + monthTable();
+  return h + monthTable() + '</details>';
 }
 
 /** こんげつの ひょう：たて＝ひにち、よこ＝カテゴリー。しゅうの くぎりに ★ の小計 */
@@ -797,6 +832,7 @@ function dogThink() {
 /** おねだり：いま できる ことを しばまるが おしえて くれる */
 function dogAsk() {
   var d = DATA.today, s = dayStatus(d), left = tasksFor(d).filter(function (t) { return !isDone(d, t.id); });
+  if (window.EN && EN.want() && Math.random() < 0.35) return dogSay('🎤 Hello!', 2400);
   if (bonesLeft() > 0 && fedToday() < fullAt()) return dogSay('🦴？', 2200);
   if (left.length) return dogSay(left[0].icon + '？', 2200);
   if (s.complete) return dogSay('🌳？', 2200);
@@ -1451,6 +1487,7 @@ function viewAdult() {
 
     '<div class="card"><h3>📊 最近8週間</h3><div style="overflow-x:auto"><table class="sum"><tr><th>週</th><th>⭐</th><th>完了日</th><th>達成率</th><th>きもち</th><th>コメント</th></tr>' + hist + '</table></div></div>' +
 
+    (window.EN ? EN.adultCard() : '') +
     monthMathHtml() +
     '<div class="card"><h3>🤖 AI に渡す月まとめ（パパ用）</h3>' +
     '<div class="muted">月を選んで作成 → コピーして Claude に貼り付け、来月の Program.gs を一緒に作ります（docs/monthly-update.md 参照）。</div>' +
@@ -1513,6 +1550,7 @@ function buildSummary(month) {
 function go(v) {
   if (v === 'adult' && !ADULT_OK) { return adultGate(); }
   if (v === 'today' && !SELECTED) SELECTED = DATA.today;
+  if (window.EN) EN.leave(v);
   VIEW = v; render(); window.scrollTo(0, 0);
 }
 function selectDay(d) { SELECTED = d; VIEW = 'today'; render(); window.scrollTo(0, 0); }
@@ -1838,7 +1876,7 @@ var Demo = {
     ] };
   },
   _ret: function (s) {
-    return Promise.resolve(JSON.parse(JSON.stringify({ program: PROGRAM, today: fmtD(new Date()), records: s.records, moods: s.moods, comments: s.comments, pet: s.pet || [], demo: true })));
+    return Promise.resolve(JSON.parse(JSON.stringify({ program: PROGRAM, today: fmtD(new Date()), records: s.records, moods: s.moods, comments: s.comments, pet: s.pet || [], voices: this._v.map(function (v) { return Object.assign({}, v, { data: undefined }); }), demo: true })));
   },
   feedPet: function (d) {
     var s = this._load(); s.pet = s.pet || []; s.pet.push({ date: d, kind: 'feed', value: '', ts: new Date().toISOString() });
@@ -1849,6 +1887,12 @@ var Demo = {
     LS.set('hw-demo', s); return this._ret(s);
   },
   getData: function () { return this._ret(this._load()); },
+  // 声：おためしでは この画面の メモリだけに おく
+  _v: [],
+  addVoice: function (v) { if (!this._v.some(function (x) { return x.id === v.id; })) this._v.push(Object.assign({ reply: '', replyTs: '', ts: new Date().toISOString() }, v)); return this.getData(); },
+  getVoice: function (id) { var v = this._v.filter(function (x) { return x.id === id; })[0]; return v ? Promise.resolve({ id: id, data: v.data }) : Promise.reject(new Error('ない')); },
+  replyVoice: function (id, a, s) { this._v.forEach(function (v) { if (v.id === id) { v.reply = v.reply.split(' ').filter(function (x) { return x && x.split(':')[0] !== a; }).concat(s ? [a + ':' + s] : []).join(' '); v.replyTs = new Date().toISOString(); } }); return this.getData(); },
+  removeVoice: function (id) { this._v = this._v.filter(function (x) { return x.id !== id; }); return this.getData(); },
   addRecord: function (d, id) {
     var s = this._load(), t = PROGRAM.tasks.filter(function (x) { return x.id === id; })[0];
     if (!s.records.some(function (r) { return r.date === d && r.taskId === id; })) s.records.push({ date: d, taskId: id, stars: t.stars || 1, ts: new Date().toISOString() });
@@ -1879,7 +1923,7 @@ function start() {
   call('getData').then(function (d) {
     DATA = d; SELECTED = d.today;
     if (d.demo) { var b = document.createElement('div'); b.className = 'demo-badge'; b.textContent = 'おためしモード'; document.body.appendChild(b); }
-    render();
+    render(); if (window.EN) EN.init();
   }).catch(function (e) {
     if (e && e.code === 'UNAUTHORIZED') { LS.set('hw-key', ''); return keyScreen('あいことばが ちがうみたい'); }
     document.getElementById('app').innerHTML = '<div class="loading"><b>😢</b>よみこめませんでした<br><small>' + esc(e && e.message) + '</small></div>';
@@ -1926,6 +1970,7 @@ else {
   // 3D の しばまる。よみこめない・おそい ときは 絵文字の まま うごく
   loadScript('dog3d.js' + v, function (ok) { if (!ok) document.documentElement.classList.add('d3-off'); });
   setTimeout(function () { if (!window.DOG3D) document.documentElement.classList.add('d3-off'); }, 4000);
+  loadScript('english.js' + v, function () { if (window.EN && DATA) { render(); EN.init(); } });
   loadScript('config.js' + v, function () {
     // Pages では同じ場所に、ローカル確認ではリポジトリの src/ にある
     loadScript('Program.gs' + v, function (ok) {

@@ -494,7 +494,7 @@
   };
 
   /* ================= えがく ================= */
-  var FRAME = { yard: { h: 3.0, y: 1.15 }, walk: { h: 3.0, y: 1.15 }, big: { h: 2.35, y: .95 }, face: { h: 1.5, y: 1.23 } };
+  var FRAME = { yard: { h: 3.0, y: 1.15 }, walk: { h: 3.0, y: 1.15 }, big: { h: 2.35, y: .95 }, face: { h: 1.8, y: 1.32 } };
   var quality = 2, SHELLS = [7, 11, 16];
   function camera(mode) {
     var f = FRAME[mode], D = 9, s = 2 * D / f.h, n = 4, fr = 14, e = .16;                 // すこし うえから

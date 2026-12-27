@@ -69,6 +69,46 @@ var PROGRAM = {
     ]
   },
 
+  // えいごで はなそう：おだいを みて じぶんで かんがえた えいごを ろくおん する。おだいは 日がわり（themes の じゅん）
+  //  声は「こえ」シートに のこり、どの端末でも きける。★には 入らない。いらなくなったら english を まるごと けす
+  //  stickers: はなした 日の かずだけ もらえる シール。⚠ じゅんばんを かえない（もらった シールが かわってしまう）。たすときは したに。7まいめごとに キラキラ
+  english: {
+    seconds: 30,                                 // ろくおんの ながさ（さいだい びょう。30より ながく しない）
+    themes: [
+      { icon: '🍎', ja: 'すきな たべものは なに？', en: 'What food do you like?', start: 'I like …', words: ['pizza', 'sushi', 'apples', 'curry'] },
+      { icon: '🐶', ja: 'すきな どうぶつは なに？', en: 'What animal do you like?', start: 'I like …', words: ['dogs', 'cats', 'rabbits', 'pandas'] },
+      { icon: '😊', ja: 'きょうの きぶんは どう？', en: 'How are you today?', start: 'I am …', words: ['happy', 'sleepy', 'hungry', 'great'] },
+      { icon: '⚽', ja: 'なにを して あそびたい？', en: 'What do you want to play?', start: 'I want to play …', words: ['soccer', 'tag', 'cards', 'games'] },
+      { icon: '🎨', ja: 'すきな いろは なに？', en: 'What color do you like?', start: 'I like …', words: ['red', 'blue', 'pink', 'green'] },
+      { icon: '💪', ja: 'できる ことを おしえて！', en: 'What can you do?', start: 'I can …', words: ['swim', 'run fast', 'sing', 'jump'] },
+      { icon: '🐕', ja: 'しばまるを しょうかい しよう', en: 'Tell me about Shibamaru.', start: 'Shibamaru is …', words: ['cute', 'fluffy', 'small', 'my friend'] },
+      { icon: '🎁', ja: 'いま ほしい ものは なに？', en: 'What do you want?', start: 'I want …', words: ['a book', 'a ball', 'a toy', 'a cake'] },
+      { icon: '☀️', ja: 'きょうの てんきは？', en: 'How is the weather?', start: 'It is …', words: ['sunny', 'rainy', 'cloudy', 'cold'] },
+      { icon: '👋', ja: 'じこしょうかい しよう', en: 'Tell me about you.', start: 'Hello! I am …', words: ['seven', 'a boy', 'a girl', 'a student'] },
+      { icon: '🍽️', ja: 'きょう なにを たべた？', en: 'What did you eat today?', start: 'I ate …', words: ['rice', 'bread', 'eggs', 'noodles'] },
+      { icon: '👀', ja: 'いま なにが みえる？', en: 'What can you see?', start: 'I can see …', words: ['a chair', 'a window', 'a pencil', 'a clock'] },
+      { icon: '✈️', ja: 'どこに いきたい？', en: 'Where do you want to go?', start: 'I want to go to …', words: ['the sea', 'the park', 'the zoo', 'space'] },
+      { icon: '❤️', ja: 'だいすきな ひとは だれ？', en: 'Who do you love?', start: 'I love …', words: ['my mom', 'my dad', 'my friend', 'my family'] },
+      { icon: '🦸', ja: 'なにに なりたい？', en: 'What do you want to be?', start: 'I want to be …', words: ['a doctor', 'a singer', 'a pilot', 'a chef'] },
+      { icon: '🔢', ja: 'すきな かずは なに？', en: 'What number do you like?', start: 'I like …', words: ['one', 'three', 'seven', 'ten'] },
+      { icon: '🍦', ja: 'すきな おやつは なに？', en: 'What snack do you like?', start: 'I like …', words: ['ice cream', 'cookies', 'chocolate', 'candy'] },
+      { icon: '🌙', ja: 'ねる まえに なにを する？', en: 'What do you do at night?', start: 'I …', words: ['read', 'sleep', 'take a bath', 'brush my teeth'] },
+      { icon: '🎵', ja: 'すきな ことは なに？', en: 'What do you like to do?', start: 'I like to …', words: ['sing', 'dance', 'draw', 'read'] },
+      { icon: '🙏', ja: 'ありがとうを つたえよう', en: 'Say thank you!', start: 'Thank you for …', words: ['the food', 'your help', 'the gift', 'playing'] },
+      { icon: '🐾', ja: 'しばまるに はなしかけよう', en: 'Talk to Shibamaru!', start: 'Shibamaru, …', words: ['sit', 'let\'s play', 'good boy', 'I like you'] }
+    ],
+    stickers: [
+      '🍎 apple', '🐶 dog', '⭐ star', '🚗 car', '🌸 flower', '🍌 banana', '🦁 lion',
+      '🐱 cat', '☀️ sun', '⚽ ball', '🐟 fish', '📖 book', '🍓 strawberry', '🦄 unicorn',
+      '🐰 rabbit', '🌙 moon', '🚌 bus', '🍩 donut', '🐢 turtle', '🎩 hat', '👑 crown',
+      '🐼 panda', '🍇 grapes', '✈️ airplane', '🐝 bee', '🎂 cake', '🌈 rainbow', '🐉 dragon',
+      '🐘 elephant', '🍊 orange', '🚲 bike', '🦋 butterfly', '🌳 tree', '🎸 guitar', '🚀 rocket',
+      '🐧 penguin', '🍞 bread', '☂️ umbrella', '🐸 frog', '🥕 carrot', '🎈 balloon', '💎 diamond',
+      '🐵 monkey', '🍦 ice cream', '🚂 train', '🐴 horse', '🔑 key', '🥚 egg', '🏰 castle',
+      '🐬 dolphin', '🍑 peach', '⛄ snowman', '🦉 owl', '🎹 piano', '🌍 earth', '🏆 trophy'
+    ]
+  },
+
   // しばまる（にわで くらす。なでる・ボール・ごはん・げい・きせかえ・さんぽ）
   pet: {
     fullAt: 4,                                   // 1日に ほね🦴 を この かずで おなか いっぱい
